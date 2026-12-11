@@ -1,0 +1,38 @@
+import { Service, inject } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { tap } from 'rxjs';
+import { WordCard, NewCard } from './word-card';
+
+@Service()
+export class CardsApi {
+  private http = inject(HttpClient);
+  private base = 'http://localhost:3000/api/cards';
+
+  list() {
+    console.log('[CardsApi] GET', this.base);
+    return this.http.get<WordCard[]>(this.base).pipe(
+      tap({
+        next: (cards) => console.log('[CardsApi] list ->', cards),
+        error: (err) => console.error('[CardsApi] list failed', err),
+      }),
+    );
+  }
+  create(card: NewCard) {
+    console.log('[CardsApi] POST', this.base, card);
+    return this.http.post<WordCard>(this.base, card).pipe(
+      tap({
+        next: (created) => console.log('[CardsApi] create ->', created),
+        error: (err) => console.error('[CardsApi] create failed', err),
+      }),
+    );
+  }
+  remove(id: string) {
+    console.log('[CardsApi] DELETE', `${this.base}/${id}`);
+    return this.http.delete<void>(`${this.base}/${id}`).pipe(
+      tap({
+        next: () => console.log('[CardsApi] remove ok', id),
+        error: (err) => console.error('[CardsApi] remove failed', id, err),
+      }),
+    );
+  }
+}

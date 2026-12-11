@@ -1,0 +1,40 @@
+<h1>Wortschatz</h1>
+
+<form (submit)="$event.preventDefault(); add()">
+  <select [value]="type()" (change)="type.set($any($event.target).value)">
+    <option value="noun">noun</option>
+    <option value="verb">verb</option>
+    <option value="adjective">adjective</option>
+    <option value="phrase">phrase</option>
+    <option value="other">other</option>
+  </select>
+
+  @if (type() === 'noun') {
+    <select [value]="gender()" (change)="gender.set($any($event.target).value)">
+      <option value="">no article</option>
+      <option value="m">der</option>
+      <option value="f">die</option>
+      <option value="n">das</option>
+    </select>
+  }
+
+  <input placeholder="Wort, e.g. Rechnung" [value]="word()" (input)="word.set($any($event.target).value)" />
+  <input placeholder="Meaning, e.g. bill" [value]="meaning()" (input)="meaning.set($any($event.target).value)" />
+  <button type="submit">Add</button>
+</form>
+
+
+@if (error()) {
+  <p class="error">{{ error() }}</p>
+}
+
+<ul>
+  @for (card of cards(); track card._id) {
+    <li>
+      <span><strong>{{ article(card.gender) }} {{ card.word }}</strong> – {{ card.meaning }} <small>{{ card.type }}</small></span>
+      <button (click)="remove(card._id)">Delete</button>
+    </li>
+  } @empty {
+    <li>No cards yet. Add your first word above.</li>
+  }
+</ul>

@@ -1,0 +1,6 @@
+:host { display: block; max-width: 640px; margin: 2rem auto; font-family: system-ui, sans-serif; }
+form { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 1rem; }
+input, select, button { font: inherit; padding: 8px; }
+li { display: flex; justify-content: space-between; gap: 8px; padding: 8px 0; border-bottom: 1px solid #ddd; }
+small { color: #666; margin-left: 4px; }
+.error { color: #b00020; }

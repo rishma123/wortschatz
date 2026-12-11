@@ -1,0 +1,21 @@
+import { Schema, model, type InferSchemaType } from "mongoose";
+
+const cardSchema = new Schema(
+  {
+    word: { type: String, required: true, trim: true },
+    type: {
+      type: String,
+      required: true,
+      enum: ["noun", "verb", "adjective", "phrase", "other"],
+    },
+    gender: { type: String, enum: ["m", "f", "n"] },
+    plural: { type: String },
+    meaning: { type: String, required: true, trim: true },
+    tags: { type: [String], default: [] },
+  },
+  { timestamps: true }
+);
+
+export type Card = InferSchemaType<typeof cardSchema>;
+
+export const CardModel = model("Card", cardSchema);
