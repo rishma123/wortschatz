@@ -1,7 +1,7 @@
 import { Service, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { tap } from 'rxjs';
-import { WordCard, NewCard } from './word-card';
+import { WordCard, NewCard, CardChanges } from './word-card';
 
 @Service()
 export class CardsApi {
@@ -36,7 +36,7 @@ export class CardsApi {
     );
   }
 
-  update(id: string, changes: Partial<NewCard>) {
+  update(id: string, changes: CardChanges) {
     return this.http.patch<WordCard>(`${this.base}/${id}`, changes);
   }
 }

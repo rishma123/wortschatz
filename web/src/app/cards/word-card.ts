@@ -9,3 +9,8 @@ export interface WordCard {
 }
 
 export type NewCard = Omit<WordCard, '_id'>;
+
+// PATCH body: any subset of fields; gender: null asks the API to remove it
+export type CardChanges = Partial<Omit<NewCard, 'gender'>> & {
+  gender?: WordCard['gender'] | null;
+};

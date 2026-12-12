@@ -51,12 +51,14 @@ export class CardList {
       word: this.word().trim(),
       meaning: this.meaning().trim(),
       type: this.type(),
-      gender: this.type() === 'noun' ? this.gender() || undefined : undefined,
     };
+    // Only nouns have a gender; null = "no gender" (JSON drops undefined, so the API would never see it)
+    const selected = this.gender();
+    const gender = this.type() === 'noun' && selected ? selected : null;
 
     const id = this.editingId();
     if (id) {
-      this.api.update(id, data).subscribe({
+      this.api.update(id, { ...data, gender }).subscribe({
         next: (updated) => {
           this.cards.update((list) => list.map((c) => (c._id === id ? updated : c)));
           this.cancelEdit();
@@ -64,7 +66,8 @@ export class CardList {
         error: () => this.error.set('Could not save your changes.'),
       });
     } else {
-      this.api.create({ ...data, tags: [] }).subscribe({
+      // POST does not accept null for gender, so a card without one simply omits it
+      this.api.create({ ...data, gender: gender ?? undefined, tags: [] }).subscribe({
         next: (card) => {
           this.cards.update((list) => [card, ...list]);
           this.resetForm();
