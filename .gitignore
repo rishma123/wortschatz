@@ -1,0 +1,19 @@
+# Repo-wide rules. Project-specific rules live in api/.gitignore and web/.gitignore.
+
+# Secrets: any env file, in any folder. Commit a .env.example with placeholder values instead.
+.env
+.env.*
+!.env.example
+
+# OS files (Windows, OneDrive, macOS)
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# Personal editor/tool settings at the repo root (web/.vscode is shared on purpose and stays tracked)
+/.vscode/
+.claude/settings.local.json
+
+# Logs and test output
+*.log
+coverage/
