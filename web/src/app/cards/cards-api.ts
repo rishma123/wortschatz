@@ -35,4 +35,8 @@ export class CardsApi {
       }),
     );
   }
+
+  update(id: string, changes: Partial<NewCard>) {
+    return this.http.patch<WordCard>(`${this.base}/${id}`, changes);
+  }
 }

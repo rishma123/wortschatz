@@ -18,6 +18,7 @@ export class CardList {
   protected meaning = signal('');
   protected gender = signal<'' | 'm' | 'f' | 'n'>('');
   protected type = signal<WordCard['type']>('noun');
+  protected editingId = signal<string | null>(null);
 
   constructor() {
     this.load();
@@ -30,23 +31,54 @@ export class CardList {
     });
   }
 
-  add() {
+   startEdit(card: WordCard) {
+    this.editingId.set(card._id);
+    this.type.set(card.type);
+    this.gender.set(card.gender ?? '');
+    this.word.set(card.word);
+    this.meaning.set(card.meaning);
+  }
+
+  cancelEdit() {
+    this.editingId.set(null);
+    this.resetForm();
+  }
+
+  save() {
     if (!this.word().trim() || !this.meaning().trim()) return;
-    this.api
-      .create({
-        word: this.word().trim(),
-        meaning: this.meaning().trim(),
-        type: this.type(),
-        gender: this.type() === 'noun' ? this.gender() || undefined : undefined,
-        tags: [],
-      })
-      .subscribe((card) => {
-        this.cards.update((list) => [card, ...list]);
-        this.word.set('');
-        this.meaning.set('');
-        this.type.set('noun');
-        this.gender.set('');
+
+    const data = {
+      word: this.word().trim(),
+      meaning: this.meaning().trim(),
+      type: this.type(),
+      gender: this.type() === 'noun' ? this.gender() || undefined : undefined,
+    };
+
+    const id = this.editingId();
+    if (id) {
+      this.api.update(id, data).subscribe({
+        next: (updated) => {
+          this.cards.update((list) => list.map((c) => (c._id === id ? updated : c)));
+          this.cancelEdit();
+        },
+        error: () => this.error.set('Could not save your changes.'),
       });
+    } else {
+      this.api.create({ ...data, tags: [] }).subscribe({
+        next: (card) => {
+          this.cards.update((list) => [card, ...list]);
+          this.resetForm();
+        },
+        error: () => this.error.set('Could not add the word.'),
+      });
+    }
+  }
+
+  private resetForm() {
+    this.word.set('');
+    this.meaning.set('');
+    this.gender.set('');
+    this.type.set('noun');
   }
 
   remove(id: string) {
