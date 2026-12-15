@@ -1,35 +1,34 @@
 <h1>Wortschatz</h1>
 
-<form (submit)="$event.preventDefault();save()">
-  <select [value]="type()" (change)="type.set($any($event.target).value)">
-    <option value="noun">noun</option>
-    <option value="verb">verb</option>
-    <option value="adjective">adjective</option>
-    <option value="phrase">phrase</option>
-    <option value="other">other</option>
+<form (submit)="$event.preventDefault(); save()">
+  <select aria-label="Word type" [value]="type()" (change)="type.set($any($event.target).value)">
+    <option value="noun">Noun (Tisch)</option>
+    <option value="verb">Verb (gehen)</option>
+    <option value="adjective">Adjective (schön)</option>
+    <option value="phrase">Phrase</option>
+    <option value="other">Other</option>
   </select>
 
   @if (type() === 'noun') {
-    <select [value]="gender()" (change)="gender.set($any($event.target).value)">
-      <option value="">no article</option>
-      <option value="m">der</option>
-      <option value="f">die</option>
-      <option value="n">das</option>
+    <select aria-label="Article" [value]="gender()" (change)="gender.set($any($event.target).value)">
+      <option value="">Article?</option>
+      <option value="m">der (masculine)</option>
+      <option value="f">die (feminine)</option>
+      <option value="n">das (neuter)</option>
     </select>
   }
 
   <input placeholder="Wort, e.g. Rechnung" [value]="word()" (input)="word.set($any($event.target).value)" />
-  <input placeholder="Meaning, e.g. bill" [value]="meaning()" (input)="meaning.set($any($event.target).value)
-  " />
   <button type="button" (click)="suggest()" [disabled]="suggesting()">
     {{ suggesting() ? 'Thinking…' : '✨ Suggest' }}
   </button>
+  <input placeholder="Meaning, e.g. bill" [value]="meaning()" (input)="meaning.set($any($event.target).value)" />
+
   <button type="submit">{{ editingId() ? 'Save' : 'Add' }}</button>
   @if (editingId()) {
     <button type="button" (click)="cancelEdit()">Cancel</button>
   }
 </form>
-
 
 @if (error()) {
   <p class="error">{{ error() }}</p>
@@ -38,10 +37,13 @@
 <ul>
   @for (card of cards(); track card._id) {
     <li>
-      <span><strong>{{ article(card.gender) }} {{ card.word }}</strong> – {{ card.meaning }} <small>{{ card.type }}</small></span>
-        <span>
-          <button (click)="startEdit(card)">Edit</button>
-          <button (click)="remove(card._id)">Delete</button>
+      <span>
+        <strong [class]="'g-' + (card.gender ?? 'none')">{{ article(card.gender) }} {{ card.word }}</strong>
+        – {{ card.meaning }} <small>{{ card.type }}</small>
+      </span>
+      <span>
+        <button (click)="startEdit(card)">Edit</button>
+        <button (click)="remove(card._id)">Delete</button>
       </span>
     </li>
   } @empty {

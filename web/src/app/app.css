@@ -1,0 +1,5 @@
+.menu { display: flex; align-items: center; gap: 8px; padding: 12px 24px; background: #0b5d63; }
+.logo { color: #fff; font-weight: 700; font-size: 1.3rem; margin-right: auto; }
+.menu a { color: #d7ecec; text-decoration: none; padding: 8px 14px; border-radius: 8px; }
+.menu a:hover { background: rgba(255, 255, 255, 0.12); }
+.menu a.active { background: #fff; color: #0b5d63; font-weight: 600; }

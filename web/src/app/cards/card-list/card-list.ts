@@ -88,7 +88,7 @@ export class CardList {
       });
     } else {
       // POST does not accept null for gender, so a card without one simply omits it
-      this.api.create({ ...data, gender: gender ?? undefined, tags: [] }).subscribe({
+      this.api.create({ ...data, gender: gender ?? undefined, tags: [], examples: [] }).subscribe({
         next: (card) => {
           this.cards.update((list) => [card, ...list]);
           this.resetForm();

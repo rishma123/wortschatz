@@ -6,6 +6,12 @@ export interface WordCard {
   plural?: string;
   meaning: string;
   tags: string[];
+  examples: Example[];
+}
+export interface Example {
+  de: string;
+  en: string;
+  source?: 'me' | 'ai';
 }
 
 export type NewCard = Omit<WordCard, '_id'>;
@@ -21,4 +27,5 @@ export interface Suggestion {
   gender: 'm' | 'f' | 'n' | null;
   plural: string | null;
   meaning: string;
+  examples: Example[];
 }

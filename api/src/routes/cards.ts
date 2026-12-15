@@ -3,6 +3,12 @@ import { z } from "zod";
 import { CardModel } from "../models/card.js";
 import { isValidObjectId } from "mongoose";
 
+const exampleInput = z.object({
+  de: z.string().trim().min(1),
+  en: z.string().trim().min(1),
+  source: z.enum(["me", "ai"]).default("ai"),
+});
+
 const cardInput = z.object({
   word: z.string().trim().min(1),
   type: z.enum(["noun", "verb", "adjective", "phrase", "other"]),
@@ -10,12 +16,14 @@ const cardInput = z.object({
   plural: z.string().optional(),
   meaning: z.string().trim().min(1),
   tags: z.array(z.string()).default([]),
+  examples: z.array(exampleInput).max(5).default([]),
 });
 
 // for edits: every field optional, no default for tags, gender may be null (= remove it)
 const cardUpdate = cardInput
   .extend({
     tags: z.array(z.string()).optional(),
+    examples: z.array(exampleInput).max(5).optional(),
     gender: z.enum(["m", "f", "n"]).nullable(),
   })
   .partial();
@@ -68,7 +76,7 @@ cardsRouter.patch("/:id", async (req, res) => {
     returnDocument: "after",
     runValidators: true,
   });
-  
+
   if (!card) {
     res.status(404).json({ error: "Card not found" });
     return;

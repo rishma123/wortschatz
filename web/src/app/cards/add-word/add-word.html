@@ -1,0 +1,40 @@
+<section class="add">
+  <h2>Add a new word</h2>
+  <p class="hint">Type a German word or phrase. The AI suggests article, plural, meaning and two example sentences.</p>
+
+  <form (submit)="$event.preventDefault(); suggest()">
+    <input class="word" placeholder="z. B. Rechnung" [value]="word()" (input)="word.set($any($event.target).value)" />
+    <button type="submit" [disabled]="loading() || !word().trim()">✨ Suggest</button>
+  </form>
+
+  @if (loading()) {
+    <div class="loading"><span class="spinner"></span> The AI is thinking…</div>
+  }
+
+  @if (error()) {
+    <p class="error">{{ error() }}</p>
+  }
+
+  @if (suggestion(); as s) {
+    <article class="preview">
+      <header>
+        <h3 [class]="'g-' + (s.gender ?? 'none')">{{ article(s.gender) }} {{ s.word }}</h3>
+        <span class="badge">{{ s.type }}</span>
+        @if (s.plural) {
+          <span class="plural">Plural: die {{ s.plural }}</span>
+        }
+      </header>
+      <p class="meaning">{{ s.meaning }}</p>
+      <ul class="examples">
+        @for (e of s.examples; track $index) {
+          <li><span class="de">„{{ e.de }}"</span><span class="en">{{ e.en }}</span></li>
+        }
+      </ul>
+      <footer>
+        <button type="button" class="secondary" (click)="discard()">Discard</button>
+        <button type="button" class="secondary" (click)="suggest()">Try again</button>
+        <button type="button" class="primary" (click)="save()">Save card ✓</button>
+      </footer>
+    </article>
+  }
+</section>
