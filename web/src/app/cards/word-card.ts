@@ -14,3 +14,11 @@ export type NewCard = Omit<WordCard, '_id'>;
 export type CardChanges = Partial<Omit<NewCard, 'gender'>> & {
   gender?: WordCard['gender'] | null;
 };
+
+export interface Suggestion {
+  word: string;
+  type: WordCard['type'];
+  gender: 'm' | 'f' | 'n' | null;
+  plural: string | null;
+  meaning: string;
+}

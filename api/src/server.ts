@@ -2,6 +2,7 @@ import express, { type ErrorRequestHandler } from "express";
 import cors from "cors";
 import { connectDb } from "./db.js";
 import { cardsRouter } from "./routes/cards.js";
+import { aiRouter } from "./routes/ai.js";
 
 process.loadEnvFile(); // reads .env (built into Node, no dotenv needed)
 
@@ -22,6 +23,7 @@ app.get("/api/health", (_req, res) => {
   res.json({ ok: true });
 });
 app.use("/api/cards", cardsRouter);
+app.use("/api/ai", aiRouter);
 
 const onError: ErrorRequestHandler = (err, _req, res, _next) => {
   console.error(err);

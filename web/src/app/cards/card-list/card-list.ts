@@ -19,6 +19,7 @@ export class CardList {
   protected gender = signal<'' | 'm' | 'f' | 'n'>('');
   protected type = signal<WordCard['type']>('noun');
   protected editingId = signal<string | null>(null);
+  protected suggesting = signal(false);
 
   constructor() {
     this.load();
@@ -42,6 +43,26 @@ export class CardList {
   cancelEdit() {
     this.editingId.set(null);
     this.resetForm();
+  }
+
+    suggest() {
+    const word = this.word().trim();
+    if (!word) return;
+    this.suggesting.set(true);
+    this.error.set('');
+    this.api.suggest(word).subscribe({
+      next: (s) => {
+        this.word.set(s.word);
+        this.type.set(s.type);
+        this.gender.set(s.gender ?? '');
+        this.meaning.set(s.meaning);
+        this.suggesting.set(false);
+      },
+      error: () => {
+        this.error.set('The AI is busy right now. Try again, or fill it in yourself.');
+        this.suggesting.set(false);
+      },
+    });
   }
 
   save() {
