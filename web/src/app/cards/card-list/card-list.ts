@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, signal, computed } from '@angular/core';
 import { CardsApi } from '../cards-api';
 import { WordCard } from '../word-card';
 
@@ -20,6 +20,7 @@ export class CardList {
   protected type = signal<WordCard['type']>('noun');
   protected editingId = signal<string | null>(null);
   protected suggesting = signal(false);
+  protected search = signal('');
 
   constructor() {
     this.load();
@@ -112,4 +113,12 @@ export class CardList {
   article(g?: string) {
     return g === 'm' ? 'der' : g === 'f' ? 'die' : g === 'n' ? 'das' : '';
   }
+
+   protected filteredCards = computed(() => {
+    const q = this.search().trim().toLowerCase();
+    if (!q) return this.cards();
+    return this.cards().filter(
+      (c) => c.word.toLowerCase().includes(q) || c.meaning.toLowerCase().includes(q),
+    );
+  });
 }

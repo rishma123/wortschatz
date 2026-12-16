@@ -35,24 +35,33 @@ export class AddWord {
     });
   }
 
-  save() {
-    const s = this.suggestion();
-    if (!s) return;
-    this.api
-      .create({
-        word: s.word,
-        type: s.type,
-        gender: s.gender ?? undefined,
-        plural: s.plural ?? undefined,
-        meaning: s.meaning,
-        tags: [],
-        examples: s.examples.map((e) => ({ ...e, source: 'ai' as const })),
-      })
-      .subscribe({
-        next: () => this.router.navigate(['/words']),
-        error: () => this.error.set('Could not save the card.'),
-      });
-  }
+save() {
+  const s = this.suggestion();
+  if (!s) return;
+
+  const data = {
+    word: s.word,
+    type: s.type,
+    gender: s.gender ?? undefined,
+    plural: s.plural ?? undefined,
+    meaning: s.meaning,
+    tags: [],
+    examples: s.examples.map((e) => ({ ...e, source: 'ai' as const })),
+  };
+
+  console.log('Card data being saved:', data);
+
+  this.api.create(data).subscribe({
+    next: (savedCard) => {
+      console.log('Saved card:', savedCard);
+      this.router.navigate(['/words']);
+    },
+    error: (err) => {
+      console.error('Could not save the card:', err);
+      this.error.set('Could not save the card.');
+    },
+  });
+}
 
   discard() {
     this.suggestion.set(null);

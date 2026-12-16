@@ -12,6 +12,7 @@ const cardSchema = new Schema(
     plural: { type: String },
     meaning: { type: String, required: true, trim: true },
     tags: { type: [String], default: [] },
+    examples: { type: [], default: [] },
   },
   { timestamps: true }
 );
