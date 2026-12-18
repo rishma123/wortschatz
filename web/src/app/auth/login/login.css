@@ -1,0 +1,12 @@
+:host { display: block; max-width: 400px; margin: 3rem auto; padding: 0 16px; font-family: system-ui, sans-serif; color: #1f2937; }
+.auth { background: #fff; border-radius: 20px; padding: 32px 28px; box-shadow: 0 10px 30px rgba(11, 93, 99, 0.15); border-top: 6px solid #0b5d63; }
+h2 { margin: 0 0 20px; color: #0b5d63; text-align: center; }
+form { display: flex; flex-direction: column; gap: 14px; }
+label { display: flex; flex-direction: column; gap: 6px; font-weight: 500; font-size: 0.95rem; }
+input { font: inherit; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 10px; }
+input:focus { outline: 2px solid #0b5d63; border-color: transparent; }
+button[type="submit"] { font: inherit; font-weight: 600; padding: 12px; border: none; border-radius: 999px; background: #0b5d63; color: #fff; cursor: pointer; margin-top: 4px; }
+button[type="submit"]:disabled { opacity: 0.6; cursor: wait; }
+.error { margin: 0; color: #b00020; background: #fdecee; padding: 10px 12px; border-radius: 10px; }
+.switch { text-align: center; color: #64748b; margin: 18px 0 0; }
+.link { background: none; border: none; color: #0b5d63; font: inherit; font-weight: 600; cursor: pointer; text-decoration: underline; padding: 0; }

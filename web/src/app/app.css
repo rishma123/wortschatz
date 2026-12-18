@@ -3,3 +3,22 @@
 .menu a { color: #d7ecec; text-decoration: none; padding: 8px 14px; border-radius: 8px; }
 .menu a:hover { background: rgba(255, 255, 255, 0.12); }
 .menu a.active { background: #fff; color: #0b5d63; font-weight: 600; }
+.hello {
+  color: #fff;
+  opacity: 0.85;
+  margin-left: 12px;
+}
+
+.logout {
+  background: transparent;
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  border-radius: 8px;
+  padding: 6px 14px;
+  font: inherit;
+  cursor: pointer;
+}
+
+.logout:hover {
+  background: rgba(255, 255, 255, 0.15);
+}

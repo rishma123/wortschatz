@@ -1,0 +1,34 @@
+<section class="auth">
+  <h2>{{ mode() === 'login' ? 'Welcome back 👋' : 'Create your account' }}</h2>
+
+  <form (submit)="$event.preventDefault(); submit()">
+    @if (mode() === 'register') {
+      <label>Name
+        <input [value]="username()" (input)="username.set($any($event.target).value)" autocomplete="name" required />
+      </label>
+    }
+    <label>Email
+      <input type="email" [value]="email()" (input)="email.set($any($event.target).value)" autocomplete="email" required />
+    </label>
+    <label>Password
+      <input type="password" [value]="password()" (input)="password.set($any($event.target).value)" minlength="8" required />
+    </label>
+
+    @if (error()) {
+      <p class="error">{{ error() }}</p>
+    }
+    @if (noAccount()) {
+      <button type="button" class="link" (click)="switchMode()">Create an account with this email →</button>
+    }
+    <button type="submit" [disabled]="loading()">
+      {{ loading() ? 'Please wait…' : (mode() === 'login' ? 'Log in' : 'Create account') }}
+    </button>
+  </form>
+
+  <p class="switch">
+    {{ mode() === 'login' ? 'New here?' : 'Already have an account?' }}
+    <button type="button" class="link" (click)="switchMode()">
+      {{ mode() === 'login' ? 'Create an account' : 'Log in' }}
+    </button>
+  </p>
+</section>

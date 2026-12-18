@@ -9,7 +9,6 @@ export class CardsApi {
   private base = 'http://localhost:3000/api/cards';
 
   list() {
-    console.log('[CardsApi] GET', this.base);
     return this.http.get<WordCard[]>(this.base).pipe(
       tap({
         next: (cards) => console.log('[CardsApi] list ->', cards),
@@ -17,8 +16,8 @@ export class CardsApi {
       }),
     );
   }
+
   create(card: NewCard) {
-    console.log('[CardsApi] POST', this.base, card);
     return this.http.post<WordCard>(this.base, card).pipe(
       tap({
         next: (created) => console.log('[CardsApi] create ->', created),
@@ -26,6 +25,7 @@ export class CardsApi {
       }),
     );
   }
+  
   remove(id: string) {
     console.log('[CardsApi] DELETE', `${this.base}/${id}`);
     return this.http.delete<void>(`${this.base}/${id}`).pipe(

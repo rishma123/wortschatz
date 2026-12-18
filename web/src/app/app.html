@@ -1,8 +1,13 @@
 <nav class="menu">
   <span class="logo">Wortschatz</span>
-  <a routerLink="/words" routerLinkActive="active">My words</a>
-  <a routerLink="/add" routerLinkActive="active">+ Add word</a>
-  <a routerLink="/review" routerLinkActive="active">Review</a>
+
+  @if (auth.user(); as user) {
+    <a routerLink="/words" routerLinkActive="active">My words</a>
+    <a routerLink="/add" routerLinkActive="active">+ Add word</a>
+    <a routerLink="/review" routerLinkActive="active">Review</a>
+    <span class="hello">Hallo, {{ user.username }} 👋</span>
+    <button type="button" class="logout" (click)="auth.logout()">Log out</button>
+  }
 </nav>
 
 <router-outlet />

@@ -3,6 +3,8 @@ import cors from "cors";
 import { connectDb } from "./db.js";
 import { cardsRouter } from "./routes/cards.js";
 import { aiRouter } from "./routes/ai.js";
+import { authRouter } from "./routes/auth.js"; // NEW
+import { requireAuth } from "./middleware/auth.js";
 
 process.loadEnvFile(); // reads .env (built into Node, no dotenv needed)
 
@@ -19,11 +21,9 @@ app.use((req, _res, next) => {
   next();
 });
 
-app.get("/api/health", (_req, res) => {
-  res.json({ ok: true });
-});
-app.use("/api/cards", cardsRouter);
-app.use("/api/ai", aiRouter);
+app.use("/api/auth", authRouter); // NEW: open to everyone (this is how you GET a token)
+app.use("/api/cards", requireAuth, cardsRouter);
+app.use("/api/ai", requireAuth, aiRouter);
 
 const onError: ErrorRequestHandler = (err, _req, res, _next) => {
   console.error(err);

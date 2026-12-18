@@ -2,6 +2,7 @@ import { Schema, model, type InferSchemaType } from "mongoose";
 
 const cardSchema = new Schema(
   {
+    owner: { type: Schema.Types.ObjectId, ref: "User", required: true, index: true },
     word: { type: String, required: true, trim: true },
     type: {
       type: String,
