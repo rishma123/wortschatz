@@ -15,6 +15,7 @@ export class Review {
   flipped = signal(false);
   total = signal(0);
   retries = signal(0);
+  knew = signal(0); // NEW: counts "I knew it" on the first try
   current = computed(() => this.cards()[this.index()]);
   done = computed(() => this.total() > 0 && this.index() >= this.cards().length);
 
@@ -24,10 +25,11 @@ export class Review {
 
   load() {
     this.api.list().subscribe(cards => {
-      this.cards.set(cards);
+      this.cards.set([...cards].sort(() => Math.random() - 0.5));
       this.total.set(cards.length);
       this.index.set(0);
       this.retries.set(0);
+      this.knew.set(0); // NEW: reset for a new round
       this.flipped.set(false);
     });
   }
@@ -37,6 +39,8 @@ export class Review {
       const card = this.current();
       if (card) this.cards.update(list => [...list, card]);
       this.retries.update(n => n + 1);
+    } else if (this.index() < this.total()) { // NEW
+      this.knew.update(n => n + 1);
     }
     this.flipped.set(false);
     this.index.update(i => i + 1);

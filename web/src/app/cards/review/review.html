@@ -3,6 +3,7 @@
     <div class="done">
       <h2>🎉 Done!</h2>
       <p>You reviewed {{ total() }} words and pressed "Again" {{ retries() }} times.</p>
+      <p class="score">You knew <strong>{{ knew() }} of {{ total() }}</strong> on the first try.</p>
       <button type="button" (click)="load()">Review again</button>
     </div>
   } @else if (current(); as c) {
