@@ -2,11 +2,12 @@ import { Service, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { tap } from 'rxjs';
 import { WordCard, NewCard, CardChanges, Suggestion } from './word-card';
+import { environment } from '../../environments/environment';
 
 @Service()
 export class CardsApi {
   private http = inject(HttpClient);
-  private base = 'http://localhost:3000/api/cards';
+  private base = `${environment.apiUrl}/cards`;
 
   list() {
     return this.http.get<WordCard[]>(this.base).pipe(
@@ -41,6 +42,6 @@ export class CardsApi {
   }
 
   suggest(word: string) {
-    return this.http.post<Suggestion>('http://localhost:3000/api/ai/suggest', { word });
+    return this.http.post<Suggestion>(`${environment.apiUrl}/ai/suggest`, { word });
   }
 }

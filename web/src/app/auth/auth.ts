@@ -2,6 +2,7 @@ import { Service, computed, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { tap } from 'rxjs';
+import { environment } from '../../environments/environment';
 
 export interface AuthUser {
   token: string;
@@ -15,7 +16,7 @@ const STORAGE_KEY = 'wortschatz-auth';
 export class Auth {
   private http = inject(HttpClient);
   private router = inject(Router);
-  private url = 'http://localhost:3000/api/auth';
+  private url = `${environment.apiUrl}/auth`;
 
   user = signal<AuthUser | null>(this.restore());
   isLoggedIn = computed(() => this.user() !== null);
