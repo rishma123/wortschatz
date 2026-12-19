@@ -1,7 +1,17 @@
 <section class="words">
   <header class="top">
-    <h2>My words <span class="count">{{ cards().length }}</span></h2>
-    <input class="search" type="search" aria-label="Search words" placeholder="🔍 Search word or meaning…" [value]="search()" (input)="search.set($any($event.target).value)" />
+    <h2>My words <span class="count">{{ filteredCards().length }}</span></h2>
+    <div class="filters">
+      <input class="search" type="search" aria-label="Search words" placeholder="🔍 Search word or meaning…" [value]="search()" (input)="search.set($any($event.target).value)" />
+      <select aria-label="Filter by word type" [value]="typeFilter()" (change)="setTypeFilter($any($event.target).value)">
+        <option value="">All types</option>
+        <option value="noun">Noun</option>
+        <option value="verb">Verb</option>
+        <option value="adjective">Adjective</option>
+        <option value="phrase">Phrase</option>
+        <option value="other">Other</option>
+      </select>
+    </div>
   </header>
 
   @if (editingId()) {
@@ -55,6 +65,8 @@
     } @empty {
       @if (search()) {
         <li class="empty">No word matches "{{ search() }}".</li>
+      } @else if (typeFilter()) {
+        <li class="empty">No words with type "{{ typeFilter() }}" yet.</li>
       } @else {
         <li class="empty">No cards yet. Click "+ Add word" to add your first one!</li>
       }

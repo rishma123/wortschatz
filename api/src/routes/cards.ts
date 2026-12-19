@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { isValidObjectId } from "mongoose";
 import { z } from "zod";
-import { CardModel } from "../models/card.js";
+import { CardModel, cardTypes } from "../models/card.js";
 
 const exampleInput = z.object({
   de: z.string().trim().min(1),
@@ -11,7 +11,7 @@ const exampleInput = z.object({
 
 const cardInput = z.object({
   word: z.string().trim().min(1),
-  type: z.enum(["noun", "verb", "adjective", "phrase", "other"]),
+  type: z.enum(cardTypes),
   gender: z.enum(["m", "f", "n"]).optional(),
   plural: z.string().optional(),
   meaning: z.string().trim().min(1),
@@ -27,12 +27,39 @@ const cardUpdate = cardInput
   })
   .partial();
 
+// Query string for GET /: type is optional; unknown keys (e.g. ?owner=) are dropped by Zod
+const listQuery = z.object({
+  type: z.enum(cardTypes).optional(),
+});
+
 export const cardsRouter = Router();
 
-// GET /api/cards: only my cards
+// GET /api/cards?type=noun: only my cards, optionally filtered by word type
 cardsRouter.get("/", async (req, res) => {
-  const cards = await CardModel.find({ owner: req.userId }).sort({ createdAt: -1 }).limit(100).lean();
-  res.json(cards);
+  const parsed = listQuery.safeParse(req.query);
+  if (!parsed.success) {
+    res.status(400).json({ error: z.flattenError(parsed.error) });
+    return;
+  }
+
+  const { type } = parsed.data;
+  // owner always comes from the token, never from the query
+  const owner = req.userId;
+  if (!owner) {
+    res.status(401).json({ error: "Please log in." });
+    return;
+  }
+
+  const filter: { owner: string; type?: (typeof cardTypes)[number] } = { owner };
+  if (type) filter.type = type;
+
+  try {
+    const cards = await CardModel.find(filter).sort({ createdAt: -1 }).limit(100).lean();
+    res.json(cards);
+  } catch (error) {
+    console.error("Could not list cards", error);
+    res.status(500).json({ error: "Could not load cards" });
+  }
 });
 
 // POST /api/cards: the new card belongs to me

@@ -1,5 +1,8 @@
 import { Schema, model, type InferSchemaType } from "mongoose";
 
+// Single source of truth for word types: used by the schema and by Zod in routes/cards.ts
+export const cardTypes = ["noun", "verb", "adjective", "phrase", "other"] as const;
+
 const cardSchema = new Schema(
   {
     owner: { type: Schema.Types.ObjectId, ref: "User", required: true, index: true },
@@ -7,7 +10,7 @@ const cardSchema = new Schema(
     type: {
       type: String,
       required: true,
-      enum: ["noun", "verb", "adjective", "phrase", "other"],
+      enum: cardTypes,
     },
     gender: { type: String, enum: ["m", "f", "n"] },
     plural: { type: String },

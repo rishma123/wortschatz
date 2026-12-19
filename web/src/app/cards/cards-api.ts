@@ -9,8 +9,10 @@ export class CardsApi {
   private http = inject(HttpClient);
   private base = `${environment.apiUrl}/cards`;
 
-  list() {
-    return this.http.get<WordCard[]>(this.base).pipe(
+  // No type = all my cards; a type adds ?type=… and the API filters
+  list(type?: WordCard['type']) {
+    const params = type ? { type } : undefined;
+    return this.http.get<WordCard[]>(this.base, { params }).pipe(
       tap({
         next: (cards) => console.log('[CardsApi] list ->', cards),
         error: (err) => console.error('[CardsApi] list failed', err),

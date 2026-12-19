@@ -1,4 +1,5 @@
 import { Component, inject, signal, computed } from '@angular/core';
+import { Subscription } from 'rxjs';
 import { CardsApi } from '../cards-api';
 import { WordCard } from '../word-card';
 
@@ -21,16 +22,33 @@ export class CardList {
   protected editingId = signal<string | null>(null);
   protected suggesting = signal(false);
   protected search = signal('');
+  // '' = All types. Not called `type`: that signal belongs to the edit form
+  protected typeFilter = signal<'' | WordCard['type']>('');
+  private loadSub?: Subscription;
 
   constructor() {
     this.load();
   }
 
   load() {
-    this.api.list().subscribe({
-      next: (cards) => this.cards.set(cards),
+    // Cancel a request still in flight, so a slow old response can't overwrite a newer filter
+    this.loadSub?.unsubscribe();
+    this.error.set('');
+    const typeArg = this.typeFilter() || undefined;
+    console.log('[load] calling api.list with type=', typeArg);
+    this.loadSub = this.api.list(typeArg).subscribe({
+      next: (cards) => {
+        console.log('[load] got', cards.length, 'cards back');
+        this.cards.set(cards);
+      },
       error: () => this.error.set('Could not reach the API. Is it running on port 3000?'),
     });
+  }
+
+  setTypeFilter(value: '' | WordCard['type']) {
+    this.typeFilter.set(value);
+    console.log('type filter changed to', value);
+    this.load();
   }
 
    startEdit(card: WordCard) {
@@ -46,7 +64,7 @@ export class CardList {
     this.resetForm();
   }
 
-    suggest() {
+  suggest() {
     const word = this.word().trim();
     if (!word) return;
     this.suggesting.set(true);
@@ -81,8 +99,8 @@ export class CardList {
     const id = this.editingId();
     if (id) {
       this.api.update(id, { ...data, gender }).subscribe({
-        next: (updated) => {
-          this.cards.update((list) => list.map((c) => (c._id === id ? updated : c)));
+        next: () => {
+          this.load();
           this.cancelEdit();
         },
         error: () => this.error.set('Could not save your changes.'),
@@ -90,8 +108,8 @@ export class CardList {
     } else {
       // POST does not accept null for gender, so a card without one simply omits it
       this.api.create({ ...data, gender: gender ?? undefined, tags: [], examples: [] }).subscribe({
-        next: (card) => {
-          this.cards.update((list) => [card, ...list]);
+        next: () => {
+          this.load();
           this.resetForm();
         },
         error: () => this.error.set('Could not add the word.'),
@@ -114,11 +132,16 @@ export class CardList {
     return g === 'm' ? 'der' : g === 'f' ? 'die' : g === 'n' ? 'das' : '';
   }
 
-   protected filteredCards = computed(() => {
+  protected filteredCards = computed(() => {
+    const selectedType = this.typeFilter();
     const q = this.search().trim().toLowerCase();
-    if (!q) return this.cards();
-    return this.cards().filter(
-      (c) => c.word.toLowerCase().includes(q) || c.meaning.toLowerCase().includes(q),
-    );
+    return this.cards().filter((c) => {
+      const matchesType = !selectedType || c.type === selectedType;
+      const matchesSearch =
+        !q ||
+        c.word.toLowerCase().includes(q) ||
+        c.meaning.toLowerCase().includes(q);
+      return matchesType && matchesSearch;
+    });
   });
 }
