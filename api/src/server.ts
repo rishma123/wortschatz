@@ -5,14 +5,15 @@ import { cardsRouter } from "./routes/cards.js";
 import { aiRouter } from "./routes/ai.js";
 import { authRouter } from "./routes/auth.js"; // NEW
 import { requireAuth } from "./middleware/auth.js";
+import { existsSync } from "node:fs";   // put this with the other imports at the top
 
-process.loadEnvFile(); // reads .env (built into Node, no dotenv needed)
+if (existsSync(".env")) process.loadEnvFile();
 
 const { MONGODB_URI, PORT = "3000" } = process.env;
 if (!MONGODB_URI) throw new Error("MONGODB_URI is missing from .env");
 
 const app = express();
-app.use(cors({ origin: "http://localhost:4200" }));
+app.use(cors({ origin: process.env.CORS_ORIGIN ?? "http://localhost:4200" }))
 app.use(express.json());
 
 // debug: print every request in the terminal (remove later)
@@ -32,4 +33,5 @@ const onError: ErrorRequestHandler = (err, _req, res, _next) => {
 app.use(onError);
 
 await connectDb(MONGODB_URI);
-app.listen(Number(PORT), () => console.log(`API on http://localhost:${PORT}`));
+const port = Number(process.env.PORT) || 3000;
+app.listen(port, () => console.log(`API running on port ${port}`));
