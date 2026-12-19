@@ -5,7 +5,7 @@ A full-stack app for learning German vocabulary. Add a word, let AI fill in the 
 **Live demo:** https://mein-wortschatz-app.netlify.app
 *(The API runs on a free server that sleeps when idle, so the first request can take up to a minute.)*
 
-![Wortschatz screenshot]
+![Wortschatz screenshot](docs/wordschatz.png)
 
 ## Features
 
