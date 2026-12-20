@@ -35,10 +35,8 @@ export class CardList {
     this.loadSub?.unsubscribe();
     this.error.set('');
     const typeArg = this.typeFilter() || undefined;
-    console.log('[load] calling api.list with type=', typeArg);
     this.loadSub = this.api.list(typeArg).subscribe({
       next: (cards) => {
-        console.log('[load] got', cards.length, 'cards back');
         this.cards.set(cards);
       },
       error: () => this.error.set('Could not reach the API. Is it running on port 3000?'),
@@ -47,7 +45,6 @@ export class CardList {
 
   setTypeFilter(value: '' | WordCard['type']) {
     this.typeFilter.set(value);
-    console.log('type filter changed to', value);
     this.load();
   }
 

@@ -5,6 +5,5 @@ import { provideHttpClient, withFetch, withInterceptors } from '@angular/common/
 import { authInterceptor } from './auth/auth.interceptor';
 
 export const appConfig: ApplicationConfig = {
-  providers: [provideBrowserGlobalErrorListeners(), provideRouter(routes), provideHttpClient(withFetch())
-    ,provideHttpClient(withFetch(), withInterceptors([authInterceptor])),],
+  providers: [provideBrowserGlobalErrorListeners(), provideRouter(routes),provideHttpClient(withFetch(), withInterceptors([authInterceptor])),],
 };
