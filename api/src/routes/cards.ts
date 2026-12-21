@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { isValidObjectId } from "mongoose";
 import { z } from "zod";
-import { CardModel, cardTypes } from "../models/card.js";
+import { CardModel, cardSorts, cardTypes } from "../models/card.js";
 
 const exampleInput = z.object({
   de: z.string().trim().min(1),
@@ -30,7 +30,7 @@ const cardUpdate = cardInput
 // Query string for GET /: type is optional; unknown keys (e.g. ?owner=) are dropped by Zod
 const listQuery = z.object({
   type: z.enum(cardTypes).optional(),
-  sort: z.enum(["newest", "oldest", "az"]).optional(),
+  sort: z.enum(cardSorts).optional(),
 });
 
 export const cardsRouter = Router();
@@ -56,9 +56,12 @@ cardsRouter.get("/", async (req, res) => {
 
   try {
     if (sort === "az") {
-      const cards = await CardModel.find(filter).lean();
-      cards.sort((a, b) => compareGermanWords(String(a.word), String(b.word)));
-      res.json(cards.slice(0, 100));
+      const cards = await CardModel.find(filter)
+        .collation({ locale: "de", strength: 2 })
+        .sort({ word: 1, _id: 1 })
+        .limit(100)
+        .lean();
+      res.json(cards);
       return;
     }
 
@@ -73,19 +76,6 @@ cardsRouter.get("/", async (req, res) => {
     res.status(500).json({ error: "Could not load cards" });
   }
 });
-
-const germanCollator = new Intl.Collator("de", { sensitivity: "accent" });
-
-function compareGermanWords(a: string, b: string) {
-  const result = germanCollator.compare(a, b);
-  if (result !== 0) return result;
-
-  const aUpper = a[0] === a[0]?.toLocaleUpperCase("de");
-  const bUpper = b[0] === b[0]?.toLocaleUpperCase("de");
-  if (aUpper !== bUpper) return aUpper ? -1 : 1;
-
-  return a.localeCompare(b, "de");
-}
 
 // POST /api/cards: the new card belongs to me
 cardsRouter.post("/", async (req, res) => {

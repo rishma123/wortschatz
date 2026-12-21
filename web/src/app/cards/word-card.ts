@@ -29,3 +29,5 @@ export interface Suggestion {
   meaning: string;
   examples: Example[];
 }
+
+export type CardSort = 'newest' | 'oldest' | 'az';

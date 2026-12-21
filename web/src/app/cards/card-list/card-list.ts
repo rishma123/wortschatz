@@ -1,7 +1,7 @@
 import { Component, inject, signal, computed } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { CardsApi } from '../cards-api';
-import { WordCard } from '../word-card';
+import { CardSort, WordCard } from '../word-card';
 
 @Component({
   selector: 'app-card-list',
@@ -24,7 +24,7 @@ export class CardList {
   protected search = signal('');
   // '' = All types. Not called `type`: that signal belongs to the edit form
   protected typeFilter = signal<'' | WordCard['type']>('');
-  protected sort = signal<'newest' | 'oldest' | 'az'>('newest');
+  protected sort = signal<CardSort>('newest');
   private loadSub?: Subscription;
 
   constructor() {
@@ -52,7 +52,7 @@ export class CardList {
     this.load();
   }
 
-  setSort(value: 'newest' | 'oldest' | 'az') {
+  setSort(value: CardSort) {
     this.sort.set(value);
     this.load();
   }
