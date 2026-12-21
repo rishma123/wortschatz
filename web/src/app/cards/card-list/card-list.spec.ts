@@ -42,6 +42,12 @@ describe('CardList filters', () => {
     input.dispatchEvent(new Event('input'));
     await render();
   }
+  async function pickSort(value: string) {
+    const select = el.querySelector<HTMLSelectElement>('select[aria-label="Sort words"]')!;
+    select.value = value;
+    select.dispatchEvent(new Event('change'));
+    await render();
+  }
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -86,6 +92,33 @@ describe('CardList filters', () => {
     http.expectOne(url).flush([haus, gehen]);
     await render();
     expect(badge()).toBe('2');
+  });
+
+  it('sort=oldest reloads through the API', async () => {
+    http.expectOne(url).flush([haus, gehen]);
+    await pickSort('oldest');
+    http.expectOne(`${url}?sort=oldest`).flush([gehen, haus]);
+    await render();
+    expect(shownWords()).toEqual(['gehen', 'Haus']);
+  });
+
+  it('sort=az reloads through the API', async () => {
+    http.expectOne(url).flush([haus, gehen]);
+    await pickSort('az');
+    http.expectOne(`${url}?sort=az`).flush([gehen, haus]);
+    await render();
+    expect(shownWords()).toEqual(['gehen', 'Haus']);
+  });
+
+  it('type, sort and text search work together', async () => {
+    http.expectOne(url).flush([]);
+    await pickType('noun');
+    http.expectOne(`${url}?type=noun`).flush([]);
+    await pickSort('oldest');
+    http.expectOne(`${url}?type=noun&sort=oldest`).flush([haus, rathaus]);
+    await typeSearch('haus');
+    await render();
+    expect(shownWords()).toEqual(['Haus', 'Rathaus']);
   });
 
   it('type filter + text search work together', async () => {

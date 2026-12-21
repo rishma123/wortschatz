@@ -24,6 +24,7 @@ export class CardList {
   protected search = signal('');
   // '' = All types. Not called `type`: that signal belongs to the edit form
   protected typeFilter = signal<'' | WordCard['type']>('');
+  protected sort = signal<'newest' | 'oldest' | 'az'>('newest');
   private loadSub?: Subscription;
 
   constructor() {
@@ -35,7 +36,10 @@ export class CardList {
     this.loadSub?.unsubscribe();
     this.error.set('');
     const typeArg = this.typeFilter() || undefined;
-    this.loadSub = this.api.list(typeArg).subscribe({
+    const selectedSort = this.sort();
+    const sortArg: 'oldest' | 'az' | undefined =
+      selectedSort === 'oldest' || selectedSort === 'az' ? selectedSort : undefined;
+    this.loadSub = this.api.list(typeArg, sortArg).subscribe({
       next: (cards) => {
         this.cards.set(cards);
       },
@@ -45,6 +49,11 @@ export class CardList {
 
   setTypeFilter(value: '' | WordCard['type']) {
     this.typeFilter.set(value);
+    this.load();
+  }
+
+  setSort(value: 'newest' | 'oldest' | 'az') {
+    this.sort.set(value);
     this.load();
   }
 

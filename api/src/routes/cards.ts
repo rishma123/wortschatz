@@ -30,6 +30,7 @@ const cardUpdate = cardInput
 // Query string for GET /: type is optional; unknown keys (e.g. ?owner=) are dropped by Zod
 const listQuery = z.object({
   type: z.enum(cardTypes).optional(),
+  sort: z.enum(["newest", "oldest", "az"]).optional(),
 });
 
 export const cardsRouter = Router();
@@ -42,7 +43,7 @@ cardsRouter.get("/", async (req, res) => {
     return;
   }
 
-  const { type } = parsed.data;
+  const { type, sort = "newest" } = parsed.data;
   // owner always comes from the token, never from the query
   const owner = req.userId;
   if (!owner) {
@@ -54,13 +55,37 @@ cardsRouter.get("/", async (req, res) => {
   if (type) filter.type = type;
 
   try {
-    const cards = await CardModel.find(filter).sort({ createdAt: -1 }).limit(100).lean();
+    if (sort === "az") {
+      const cards = await CardModel.find(filter).lean();
+      cards.sort((a, b) => compareGermanWords(String(a.word), String(b.word)));
+      res.json(cards.slice(0, 100));
+      return;
+    }
+
+    const sortOrder = sort === "oldest" ? 1 : -1;
+    const cards = await CardModel.find(filter)
+      .sort({ createdAt: sortOrder, _id: sortOrder })
+      .limit(100)
+      .lean();
     res.json(cards);
   } catch (error) {
     console.error("Could not list cards", error);
     res.status(500).json({ error: "Could not load cards" });
   }
 });
+
+const germanCollator = new Intl.Collator("de", { sensitivity: "accent" });
+
+function compareGermanWords(a: string, b: string) {
+  const result = germanCollator.compare(a, b);
+  if (result !== 0) return result;
+
+  const aUpper = a[0] === a[0]?.toLocaleUpperCase("de");
+  const bUpper = b[0] === b[0]?.toLocaleUpperCase("de");
+  if (aUpper !== bUpper) return aUpper ? -1 : 1;
+
+  return a.localeCompare(b, "de");
+}
 
 // POST /api/cards: the new card belongs to me
 cardsRouter.post("/", async (req, res) => {

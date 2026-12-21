@@ -27,4 +27,12 @@ describe('CardsApi.list', () => {
     api.list('noun').subscribe();
     http.expectOne(`${url}?type=noun`).flush([]);
   });
+
+  it('sends sort parameters', () => {
+    api.list(undefined, 'oldest').subscribe();
+    http.expectOne(`${url}?sort=oldest`).flush([]);
+
+    api.list('noun', 'az').subscribe();
+    http.expectOne(`${url}?type=noun&sort=az`).flush([]);
+  });
 });
