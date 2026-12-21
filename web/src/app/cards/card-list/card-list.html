@@ -11,6 +11,11 @@
         <option value="phrase">Phrase</option>
         <option value="other">Other</option>
       </select>
+      <select aria-label="Sort words" [value]="sort()" (change)="setSort($any($event.target).value)">
+        <option value="newest">Newest first</option>
+        <option value="oldest">Oldest first</option>
+        <option value="az">A–Z</option>
+      </select>
     </div>
   </header>
 

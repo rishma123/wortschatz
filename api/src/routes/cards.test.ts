@@ -73,6 +73,68 @@ describe("GET /api/cards", () => {
     expect(await res.json()).toEqual([]);
   });
 
+  it("sort=oldest and sort=newest return cards in the requested date order", async () => {
+    const older = await CardModel.create({
+      owner: userA,
+      word: "Sort older",
+      type: "noun",
+      meaning: "older",
+      createdAt: new Date("2020-01-01T00:00:00Z"),
+      updatedAt: new Date("2020-01-01T00:00:00Z"),
+    });
+    const newer = await CardModel.create({
+      owner: userA,
+      word: "Sort newer",
+      type: "noun",
+      meaning: "newer",
+      createdAt: new Date("2021-01-01T00:00:00Z"),
+      updatedAt: new Date("2021-01-01T00:00:00Z"),
+    });
+
+    try {
+      const oldest = await get("?sort=oldest");
+      const oldestWords = (await oldest.json() as { word: string }[]).map((card) => card.word);
+      expect(oldestWords.indexOf(older.word)).toBeLessThan(oldestWords.indexOf(newer.word));
+
+      const newest = await get("?sort=newest");
+      const newestWords = (await newest.json() as { word: string }[]).map((card) => card.word);
+      expect(newestWords.indexOf(newer.word)).toBeLessThan(newestWords.indexOf(older.word));
+
+      const defaultNewest = await get();
+      const defaultNewestWords = (await defaultNewest.json() as { word: string }[]).map((card) => card.word);
+      expect(defaultNewestWords.indexOf(newer.word)).toBeLessThan(defaultNewestWords.indexOf(older.word));
+    } finally {
+      await CardModel.deleteMany({ _id: { $in: [older._id, newer._id] } });
+    }
+  });
+
+  it("sort=az uses German dictionary order and is case-insensitive", async () => {
+    const wordsForTest = ["Apfel", "apfel", "Äpfel", "Baum"];
+    const created = await CardModel.create(
+      wordsForTest.map((word) => ({
+        owner: userA,
+        word,
+        type: "noun",
+        meaning: word,
+      })),
+    );
+
+    try {
+      const res = await get("?type=noun&sort=az");
+      expect(res.status).toBe(200);
+      const responseWords = (await res.json() as { word: string }[]).map((card) => card.word);
+      const positions = wordsForTest.map((word) => responseWords.indexOf(word));
+      expect(positions).toEqual([0, 1, 2, 3]);
+    } finally {
+      await CardModel.deleteMany({ _id: { $in: created.map((card) => card._id) } });
+    }
+  });
+
+  it("invalid sort returns 400", async () => {
+    const res = await get("?sort=banana");
+    expect(res.status).toBe(400);
+  });
+
   it("invalid type returns 400 with a message about `type`", async () => {
     const res = await get("?type=banana");
     expect(res.status).toBe(400);

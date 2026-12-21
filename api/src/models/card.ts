@@ -2,6 +2,7 @@ import { Schema, model, type InferSchemaType } from "mongoose";
 
 // Single source of truth for word types: used by the schema and by Zod in routes/cards.ts
 export const cardTypes = ["noun", "verb", "adjective", "phrase", "other"] as const;
+export const cardSorts = ["newest", "oldest", "az"] as const;
 
 const cardSchema = new Schema(
   {

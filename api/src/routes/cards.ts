@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { isValidObjectId } from "mongoose";
 import { z } from "zod";
-import { CardModel, cardTypes } from "../models/card.js";
+import { CardModel, cardSorts, cardTypes } from "../models/card.js";
 
 const exampleInput = z.object({
   de: z.string().trim().min(1),
@@ -30,6 +30,7 @@ const cardUpdate = cardInput
 // Query string for GET /: type is optional; unknown keys (e.g. ?owner=) are dropped by Zod
 const listQuery = z.object({
   type: z.enum(cardTypes).optional(),
+  sort: z.enum(cardSorts).optional(),
 });
 
 export const cardsRouter = Router();
@@ -42,7 +43,7 @@ cardsRouter.get("/", async (req, res) => {
     return;
   }
 
-  const { type } = parsed.data;
+  const { type, sort = "newest" } = parsed.data;
   // owner always comes from the token, never from the query
   const owner = req.userId;
   if (!owner) {
@@ -54,7 +55,21 @@ cardsRouter.get("/", async (req, res) => {
   if (type) filter.type = type;
 
   try {
-    const cards = await CardModel.find(filter).sort({ createdAt: -1 }).limit(100).lean();
+    if (sort === "az") {
+      const cards = await CardModel.find(filter)
+        .collation({ locale: "de", strength: 2 })
+        .sort({ word: 1, _id: 1 })
+        .limit(100)
+        .lean();
+      res.json(cards);
+      return;
+    }
+
+    const sortOrder = sort === "oldest" ? 1 : -1;
+    const cards = await CardModel.find(filter)
+      .sort({ createdAt: sortOrder, _id: sortOrder })
+      .limit(100)
+      .lean();
     res.json(cards);
   } catch (error) {
     console.error("Could not list cards", error);

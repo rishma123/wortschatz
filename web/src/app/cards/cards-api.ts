@@ -1,7 +1,6 @@
 import { Service, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { tap } from 'rxjs';
-import { WordCard, NewCard, CardChanges, Suggestion } from './word-card';
+import { WordCard, NewCard, CardChanges, Suggestion, CardSort } from './word-card';
 import { environment } from '../../environments/environment';
 
 @Service()
@@ -9,34 +8,19 @@ export class CardsApi {
   private http = inject(HttpClient);
   private base = `${environment.apiUrl}/cards`;
 
-  // No type = all my cards; a type adds ?type=… and the API filters
-  list(type?: WordCard['type']) {
-    const params = type ? { type } : undefined;
-    return this.http.get<WordCard[]>(this.base, { params }).pipe(
-      tap({
-        next: (cards) => console.log('[CardsApi] list ->', cards),
-        error: (err) => console.error('[CardsApi] list failed', err),
-      }),
-    );
+  list(type?: WordCard['type'], sort?: Exclude<CardSort, 'newest'>) {
+    const params: { type?: WordCard['type']; sort?: Exclude<CardSort, 'newest'> } = {};
+    if (type) params.type = type;
+    if (sort) params.sort = sort;
+    return this.http.get<WordCard[]>(this.base, { params });
   }
 
   create(card: NewCard) {
-    return this.http.post<WordCard>(this.base, card).pipe(
-      tap({
-        next: (created) => console.log('[CardsApi] create ->', created),
-        error: (err) => console.error('[CardsApi] create failed', err),
-      }),
-    );
+    return this.http.post<WordCard>(this.base, card);
   }
   
   remove(id: string) {
-    console.log('[CardsApi] DELETE', `${this.base}/${id}`);
-    return this.http.delete<void>(`${this.base}/${id}`).pipe(
-      tap({
-        next: () => console.log('[CardsApi] remove ok', id),
-        error: (err) => console.error('[CardsApi] remove failed', id, err),
-      }),
-    );
+    return this.http.delete<void>(`${this.base}/${id}`);
   }
 
   update(id: string, changes: CardChanges) {
